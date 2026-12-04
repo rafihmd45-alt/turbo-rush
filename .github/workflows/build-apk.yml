@@ -18,8 +18,17 @@ jobs:
       - name: Extract project ZIP if repository contains only the uploaded ZIP
         shell: bash
         run: |
-          if [ ! -f package.json ] && [ -f turbo-rush.zip ]; then
-            unzip -o turbo-rush.zip -d extracted
+          if [ ! -f package.json ]; then
+            if [ -f turbo-rush.zip ]; then
+              ZIP_FILE="turbo-rush.zip"
+            elif [ -f turbo-rush-github-apk-ready.zip ]; then
+              ZIP_FILE="turbo-rush-github-apk-ready.zip"
+            else
+              echo "ZIP proyek tidak ditemukan"
+              ls -la
+              exit 1
+            fi
+            unzip -o "$ZIP_FILE" -d extracted
             if [ -f extracted/turbo-rush/package.json ]; then
               cp -a extracted/turbo-rush/. .
             elif [ -f extracted/package.json ]; then
@@ -65,3 +74,4 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+          
